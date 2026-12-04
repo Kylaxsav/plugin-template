@@ -10,7 +10,6 @@ const UserStore = findByStoreName("UserStore");
 const MessageReactionsStore = findByStoreName("MessageReactionsStore");
 const Reactions = findByName("Reactions", false);
 
-// Default settings
 storage.maxAvatars ??= 3;
 storage.avatarSize ??= 16;
 
@@ -33,7 +32,6 @@ function ReactorAvatars({
 
     if (!reactionsMap) return null;
 
-    // Extract user IDs from the reaction store map/object
     const userIds: string[] = Array.isArray(reactionsMap)
         ? reactionsMap
         : reactionsMap instanceof Map

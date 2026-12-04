@@ -1,7 +1,7 @@
-# Vendetta Plugins Template
-This repo contains a template for creating [Vendetta](https://github.com/vendetta-mod/Vendetta) plugins.
+# WhoReacted
+WhoReacted displays the profile pictures of users who reacted to a message directly on the reaction pills.
 
-# How to install?
-Paste a plugin URL into the Plugins page of Vendetta, following a basic format of:
+# Install
+After GitHub Pages is enabled with the GitHub Actions source, paste your repository's GitHub Pages URL into the Plugins page of Vendetta, Kettu, or Revenge.
 
-https://`YOUR_GITHUB_USERNAME`.github.io/`REPO_NAME`/`PLUGIN_NAME`
+The build publishes `manifest.json` and `index.js` at the site root.

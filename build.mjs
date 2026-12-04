@@ -1,4 +1,4 @@
-import { readFile, writeFile, readdir } from "fs/promises";
+import { mkdir, readFile, writeFile } from "fs/promises";
 import { extname } from "path";
 import { createHash } from "crypto";
 
@@ -45,44 +45,44 @@ const plugins = [
             return result.code;
         },
     },
-    esbuild({ minify: true }),
+    esbuild({ minify: true, target: "es2020" }),
 ];
 
-for (let plug of await readdir("./plugins")) {
-    const manifest = JSON.parse(await readFile(`./plugins/${plug}/manifest.json`));
-    const outPath = `./dist/${plug}/index.js`;
+const manifest = JSON.parse(await readFile("./manifest.json", "utf8"));
+const outPath = "./dist/index.js";
 
-    try {
-        const bundle = await rollup({
-            input: `./plugins/${plug}/${manifest.main}`,
-            onwarn: () => {},
-            plugins,
-        });
-    
-        await bundle.write({
-            file: outPath,
-            globals(id) {
-                if (id.startsWith("@vendetta")) return id.substring(1).replace(/\//g, ".");
-                const map = {
-                    react: "window.React",
-                };
+try {
+    await mkdir("./dist", { recursive: true });
+    const bundle = await rollup({
+        input: "./src/index.ts",
+        external: (id) => id.startsWith("@vendetta/"),
+        plugins,
+    });
 
-                return map[id] || null;
-            },
-            format: "iife",
-            compact: true,
-            exports: "named",
-        });
-        await bundle.close();
-    
-        const toHash = await readFile(outPath);
-        manifest.hash = createHash("sha256").update(toHash).digest("hex");
-        manifest.main = "index.js";
-        await writeFile(`./dist/${plug}/manifest.json`, JSON.stringify(manifest));
-    
-        console.log(`Successfully built ${manifest.name}!`);
-    } catch (e) {
-        console.error("Failed to build plugin...", e);
-        process.exit(1);
-    }
+    await bundle.write({
+        file: outPath,
+        name: manifest.name,
+        globals(id) {
+            if (id.startsWith("@vendetta")) return id.substring(1).replace(/\//g, ".");
+            const map = {
+                react: "window.React",
+            };
+
+            return map[id] || null;
+        },
+        format: "iife",
+        compact: true,
+        exports: "named",
+    });
+    await bundle.close();
+
+    const output = await readFile(outPath);
+    manifest.hash = createHash("sha256").update(output).digest("hex");
+    manifest.main = "index.js";
+    await writeFile("./dist/manifest.json", JSON.stringify(manifest, null, 2) + "\n");
+
+    console.log(`Successfully built ${manifest.name}!`);
+} catch (error) {
+    console.error("Failed to build plugin...", error);
+    process.exitCode = 1;
 }
